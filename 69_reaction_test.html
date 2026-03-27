@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reaction Time Test</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+            height: 100vh;
+        }
+
+        .screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            text-align: center;
+            transition: background 0.1s;
+        }
+
+        /* States */
+        .state-start { background-color: #2b87d1; }
+        .state-wait { background-color: #ce2636; }
+        .state-click { background-color: #4bdb6a; color: #111;}
+        .state-result { background-color: #2b87d1; }
+        .state-early { background-color: #2b87d1; }
+
+        h1 {
+            font-size: 4rem;
+            margin: 0 0 10px;
+        }
+        
+        h2 {
+            font-size: 2rem;
+            font-weight: 400;
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .icon {
+            font-size: 6rem;
+            margin-bottom: 20px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="screen state-start" id="screen">
+        <div class="icon">⚡</div>
+        <h1 id="title">Reaction Time Test</h1>
+        <h2 id="subtitle">Click anywhere to start.</h2>
+    </div>
+
+    <script>
+        const screen = document.getElementById('screen');
+        const title = document.getElementById('title');
+        const subtitle = document.getElementById('subtitle');
+        const iconElement = document.querySelector('.icon');
+
+        let state = 'start'; // start, wait, click, result, early
+        let timeOut;
+        let startTime;
+
+        screen.addEventListener('mousedown', handleClick);
+
+        function handleClick() {
+            if (state === 'start' || state === 'result' || state === 'early') {
+                startTest();
+            } else if (state === 'wait') {
+                clickedEarly();
+            } else if (state === 'click') {
+                showResult();
+            }
+        }
+
+        function startTest() {
+            state = 'wait';
+            screen.className = 'screen state-wait';
+            iconElement.style.display = 'none';
+            title.innerText = 'Wait for green...';
+            subtitle.innerText = '';
+
+            // Random delay between 2 to 5 seconds
+            const delay = Math.random() * 3000 + 2000;
+            
+            timeOut = setTimeout(() => {
+                state = 'click';
+                screen.className = 'screen state-click';
+                title.innerText = 'CLICK!';
+                startTime = Date.now();
+            }, delay);
+        }
+
+        function clickedEarly() {
+            clearTimeout(timeOut);
+            state = 'early';
+            screen.className = 'screen state-early';
+            iconElement.style.display = 'block';
+            iconElement.innerText = '⚠️';
+            title.innerText = 'Too soon!';
+            subtitle.innerText = 'Click to try again.';
+        }
+
+        function showResult() {
+            const reactionTime = Date.now() - startTime;
+            state = 'result';
+            screen.className = 'screen state-result';
+            iconElement.style.display = 'block';
+            iconElement.innerText = '⏱️';
+            title.innerText = `${reactionTime} ms`;
+            subtitle.innerText = 'Click to keep trying.';
+        }
+    </script>
+</body>
+</html>
